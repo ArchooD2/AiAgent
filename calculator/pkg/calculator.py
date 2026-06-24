@@ -1,5 +1,3 @@
-# calculator/pkg/calculator.py
-
 from collections.abc import Callable
 
 
@@ -21,6 +19,7 @@ class Calculator:
     def evaluate(self, expression: str) -> float | None:
         if not expression or expression.isspace():
             return None
+
         tokens = expression.strip().split()
         return self._evaluate_infix(tokens)
 
@@ -33,15 +32,19 @@ class Calculator:
                 while (
                     operators
                     and operators[-1] in self.operators
-                    and self.precedence[operators[-1]] >= self.precedence[token]
+                    and self.precedence[operators[-1]]
+                    >= self.precedence[token]
                 ):
                     self._apply_operator(operators, values)
+
                 operators.append(token)
             else:
                 try:
                     values.append(float(token))
-                except ValueError:
-                    raise ValueError(f"invalid token: {token}")
+                except ValueError as exc:
+                    raise ValueError(
+                        f"invalid token: {token}"
+                    ) from exc
 
         while operators:
             self._apply_operator(operators, values)
@@ -51,13 +54,20 @@ class Calculator:
 
         return values[0]
 
-    def _apply_operator(self, operators: list[str], values: list[float]) -> None:
+    def _apply_operator(
+        self,
+        operators: list[str],
+        values: list[float],
+    ) -> None:
         if not operators:
             return
 
         operator = operators.pop()
+
         if len(values) < 2:
-            raise ValueError(f"not enough operands for operator {operator}")
+            raise ValueError(
+                f"not enough operands for operator {operator}"
+            )
 
         b = values.pop()
         a = values.pop()
